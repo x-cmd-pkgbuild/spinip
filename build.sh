@@ -21,7 +21,8 @@ LUA_INC="${LUA_INC:-/opt/homebrew/opt/lua/include/lua}"
 mkdir -p "$OUT/lib" "$OUT/lua"
 
 echo "== 导出层（Zig）=="
-( cd "$VDIR/core" && zig build-lib -dynamic -lc --name spinip xpkg.zig )
+# **-O ReleaseFast**：zig build-lib 的默认是 **Debug** ⇒ 会带调试信息（2.19 MB ⇒ 0.23 MB）
+( cd "$VDIR/core" && zig build-lib -dynamic -lc --name spinip -O ReleaseFast xpkg.zig )
 cp "$VDIR/core/libspinip.$EXT" "$OUT/lib/libx_spinip.$EXT" 2>/dev/null \
   || cp "$VDIR/core/libspinip.dylib" "$OUT/lib/libx_spinip.$EXT"
 
