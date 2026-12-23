@@ -9,16 +9,19 @@
 ```
 spinip/
 ├── README.md
-├── export/
-│   ├── xpkg.zig        ← **导出层**（Zig；`export fn` 就是 C ABI）
-│   ├── cidr.zig        ← 上游源码（MIT，原样搬来，不改）
-│   ├── sites.zig       ← 上游源码（MIT，原样搬来，不改）
-│   └── LICENSE.spiniup
-├── targets/
-│   └── lua_spinip.c    ← Lua 入口（require("spinip")）
-└── tests/
-    ├── lua_spinip.lua
-    └── run.sh
+├── build.sh
+└── 1.0.0-dev/
+    ├── core/            ← **导出层**（Zig；`export fn` 就是 C ABI）
+    │   ├── xpkg.zig     ← 我们的导出文件
+    │   ├── cidr.zig     ← 上游源码（MIT，原样搬来，不改）
+    │   ├── sites.zig    ← 上游源码（MIT，原样搬来，不改）
+    │   └── LICENSE.spiniup
+    ├── targets/
+    │   └── lua_spinip.c ← Lua 入口（require("spinip")）
+    ├── test/
+    │   ├── lua_spinip.lua
+    │   └── run.sh
+    └── docs/spinip.md   ← 样例文档（AI 的参考）
 ```
 
 ## 样例
