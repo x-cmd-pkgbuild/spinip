@@ -1,0 +1,9 @@
+# 断言：造完的包装上之后，命令要跑得起来、输出要对
+# 每行：命令<TAB>期望输出（期望留空 = 只要成功；re: 开头 = 正则）
+# {{VERSION}} / {{PKG}} 由测试台替换 ⇒ 升版本不用改这个文件
+#
+spinip --version	spinip {{VERSION}}
+spinip --help	re:Usage:
+spinip --help	re:spinip apply
+spinip site	re:cdn\.jsdelivr\.net
+spinip host

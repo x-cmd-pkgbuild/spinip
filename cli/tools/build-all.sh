@@ -152,7 +152,13 @@ for f in "$OUT_DIR"/*/*.conda; do
     rmdir "$OUT_DIR/$sub" 2>/dev/null || true
 done
 
-# ---- 7. 写一份「造了什么」（artifacts.json）----
+# ---- 7. 自测（装上、跑起来、断言输出）----
+# 闸门：不过就不算造好。五个生态各一个干净容器。
+sh "$HERE/e2e/packages.sh" \
+    --pkg spinip --version "$VERSION" \
+    --out "$OUT_DIR" --spec "$CLI/test-spec.txt"
+
+# ---- 8. 写一份「造了什么」（artifacts.json）----
 # 中转层 x-cmd/pkgbuild 靠它汇总事实：格式、架构、sha256 都在里面。
 # 不靠文件名反推 —— 反推猜错一次就是一次 404。
 python3 "$HERE/make_artifacts.py" \
