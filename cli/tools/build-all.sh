@@ -93,6 +93,7 @@ docker run --rm --platform linux/amd64 \
         apt-get install -y -qq binutils xz-utils curl >/dev/null 2>&1
         sh /tools/build-cli-deb.sh spinip '"$VERSION"' amd64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out "'"$DESC"'"
         sh /tools/build-cli-deb.sh spinip '"$VERSION"' arm64 "file:///w/assets/'"$ASSET_LINUX_ARM64_MUSL"'" "'"$SHA_LINUX_ARM64_MUSL"'" /out "'"$DESC"'"
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # ---- rpm (needs rpmbuild -> fedora container) ----
@@ -109,6 +110,7 @@ docker run --rm --platform linux/arm64 \
     quay.io/fedora/fedora:41 sh -c '
         dnf install -y -q rpm-build curl >/dev/null 2>&1
         sh /tools/build-cli-rpm.sh spinip '"$VERSION"' aarch64 "file:///w/assets/'"$ASSET_LINUX_ARM64_MUSL"'" "'"$SHA_LINUX_ARM64_MUSL"'" /out "'"$DESC"'"
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # ---- apk (needs abuild -> alpine container; Alpine wants musl, we ship musl) ----
@@ -129,6 +131,7 @@ docker run --rm --platform linux/arm64 \
         export WORK=/tmp/abuild
         mkdir -p "$WORK"
         sh /tools/build-apk.sh spinip '"$VERSION"' aarch64 "file:///w/assets/'"$ASSET_LINUX_ARM64_MUSL"'" "'"$SHA_LINUX_ARM64_MUSL"'" /out
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # ---- pacman (needs repo-add -> arch container) ----
@@ -138,6 +141,7 @@ docker run --rm --platform linux/amd64 \
         export WORK=/tmp/pacwork
         mkdir -p "$WORK"
         sh /tools/build-pkg.sh spinip '"$VERSION"' x86_64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out x-cmd
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # ---- conda (wraps the upstream binary; plain python is enough) ----
