@@ -88,7 +88,7 @@ DESC="Speed-pin the fastest edge IPs into /etc/hosts"
 # ---- deb (needs ar -> debian container) ----
 docker run --rm --platform linux/amd64 \
     -v "$WORK:/w" -v "$OUT_DIR:/out" -v "$HERE:/tools:ro" \
-    public.ecr.aws/docker/library/debian:12 sh -c '
+    mirror.gcr.io/library/debian:12 sh -c '
         apt-get update -qq >/dev/null 2>&1
         apt-get install -y -qq binutils xz-utils curl >/dev/null 2>&1
         sh /tools/build-cli-deb.sh spinip '"$VERSION"' amd64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out "'"$DESC"'"
@@ -114,7 +114,7 @@ docker run --rm --platform linux/arm64 \
 # ---- apk (needs abuild -> alpine container; Alpine wants musl, we ship musl) ----
 docker run --rm --platform linux/amd64 \
     -v "$WORK:/w" -v "$OUT_DIR:/out" -v "$HERE:/tools:ro" \
-    public.ecr.aws/docker/library/alpine:latest sh -c '
+    mirror.gcr.io/library/alpine:latest sh -c '
         apk add --no-cache abuild bash curl xz openssl build-base >/dev/null 2>&1
         export WORK=/tmp/abuild
         mkdir -p "$WORK"
@@ -124,7 +124,7 @@ docker run --rm --platform linux/amd64 \
 # apk aarch64: abuild only builds the host arch -> run in an arm64 container
 docker run --rm --platform linux/arm64 \
     -v "$WORK:/w" -v "$OUT_DIR:/out" -v "$HERE:/tools:ro" \
-    public.ecr.aws/docker/library/alpine:latest sh -c '
+    mirror.gcr.io/library/alpine:latest sh -c '
         apk add --no-cache abuild bash curl xz openssl build-base >/dev/null 2>&1
         export WORK=/tmp/abuild
         mkdir -p "$WORK"
