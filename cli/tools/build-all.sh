@@ -131,6 +131,15 @@ docker run --rm --platform linux/arm64 \
         sh /tools/build-apk.sh spinip '"$VERSION"' aarch64 "file:///w/assets/'"$ASSET_LINUX_ARM64_MUSL"'" "'"$SHA_LINUX_ARM64_MUSL"'" /out
     '
 
+# ---- pacman (needs repo-add -> arch container) ----
+docker run --rm --platform linux/amd64 \
+    -v "$WORK:/w" -v "$OUT_DIR:/out" -v "$HERE:/tools:ro" \
+    quay.io/archlinux/archlinux:latest sh -c '
+        export WORK=/tmp/pacwork
+        mkdir -p "$WORK"
+        sh /tools/build-pkg.sh spinip '"$VERSION"' x86_64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out x-cmd
+    '
+
 # ---- conda (wraps the upstream binary; plain python is enough) ----
 python3 "$HERE/build_conda.py" "$CLI/manifest.yml" --out-dir "$OUT_DIR" \
     --base-url "$BASE" --asset-dir "${SPINIP_ASSET_DIR:-}"
