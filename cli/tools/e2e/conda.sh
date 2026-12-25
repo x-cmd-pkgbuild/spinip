@@ -23,9 +23,16 @@ apt-get install -y -qq -o Acquire::Retries=5 curl ca-certificates python3 python
 pip3 install -q --break-system-packages zstandard >/dev/null 2>&1 || true
 
 # 客户端：pixi（conda / mamba / micromamba 与它同一套频道协议）
+#
+# **架构要对**：容器是 arm64（qemu）但下了 x86_64 的 pixi ⇒ pixi 以为自己在
+# linux-64 ⇒ 只看 linux-64 那个 subdir ⇒ "No candidates were found"
+case "$(uname -m)" in
+    aarch64) PIXI_ARCH=aarch64 ;;
+    *)       PIXI_ARCH=x86_64 ;;
+esac
 cd /tmp
 curl -fsSL -o pixi.tar.gz \
-    https://github.com/prefix-dev/pixi/releases/latest/download/pixi-x86_64-unknown-linux-musl.tar.gz
+    "https://github.com/prefix-dev/pixi/releases/latest/download/pixi-${PIXI_ARCH}-unknown-linux-musl.tar.gz"
 tar xzf pixi.tar.gz
 install -m 0755 pixi /usr/local/bin/pixi
 
@@ -52,7 +59,11 @@ python3 "$RUNNER/gen_repodata.py" --channel channel
 
 # 3. 起本地 http
 (cd channel && python3 -m http.server 8000 >/tmp/http.log 2>&1 &)
-sleep 2
+# 等本地服务真的起来了（qemu 下可能慢；不等 ⇒ 客户端读到空索引）
+for i in $(seq 1 60); do
+    if curl -fsS -o /dev/null "http://127.0.0.1:8000/linux-64/repodata.json"; then break; fi
+    sleep 1
+done
 
 # 4. 客户端
 pixi global install -c http://127.0.0.1:8000/ "$PKG"
