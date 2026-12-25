@@ -34,13 +34,18 @@ rm -rf "$work"; mkdir -p "$work/channel/linux-64"
 cd "$work"
 
 # 1. 包进频道（频道里的文件名是 <名>-<版本>-<build>.conda，不带 subdir 前缀）
-for f in "$ART_DIR"/*.conda; do
-    base=$(basename "$f")
-    sub=${base%%-*}
-    name=${base#*-}
-    mkdir -p "channel/$sub"
-    cp "$f" "channel/$sub/$name"
+#    subdir 名里带横杠（osx-arm64）⇒ 按已知列表匹配前缀，别按第一个横杠切
+for sub in linux-64 linux-aarch64 osx-64 osx-arm64 win-64 win-arm64 noarch; do
+    for f in "$ART_DIR"/"$sub"-*.conda; do
+        [ -e "$f" ] || continue
+        base=$(basename "$f")
+        name=${base#"$sub"-}
+        mkdir -p "channel/$sub"
+        cp "$f" "channel/$sub/$name"
+    done
 done
+# pixi 要 noarch 这个 subdir 存在（哪怕是空的）
+mkdir -p channel/noarch
 
 # 2. 生成索引（repodata.json + .zst）
 python3 "$RUNNER/gen_repodata.py" --channel channel
