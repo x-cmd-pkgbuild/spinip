@@ -102,6 +102,7 @@ docker run --rm --platform linux/amd64 \
     quay.io/fedora/fedora:41 sh -c '
         dnf install -y -q rpm-build curl >/dev/null 2>&1
         sh /tools/build-cli-rpm.sh spinip '"$VERSION"' x86_64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out "'"$DESC"'"
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # rpm aarch64: rpmbuild refuses to cross-build -> run in an arm64 container
@@ -121,6 +122,7 @@ docker run --rm --platform linux/amd64 \
         export WORK=/tmp/abuild
         mkdir -p "$WORK"
         sh /tools/build-apk.sh spinip '"$VERSION"' x86_64 "file:///w/assets/'"$ASSET_LINUX_X64_MUSL"'" "'"$SHA_LINUX_X64_MUSL"'" /out
+        chmod 644 /out/* 2>/dev/null || true
     '
 
 # apk aarch64: abuild only builds the host arch -> run in an arm64 container
