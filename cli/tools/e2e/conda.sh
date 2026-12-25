@@ -7,7 +7,18 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
-apt-get -qq update -o Acquire::Retries=5 -o Acquire::http::Timeout=30
+# 源偶尔连不上 ⇒ 换镜像试
+ok=0
+for m in "" http://mirrors.aliyun.com/debian http://mirror.rackspace.com/debian; do
+    if [ -n "$m" ]; then
+        printf 'deb %s bookworm main\n' "$m" > /etc/apt/sources.list
+        rm -f /etc/apt/sources.list.d/debian.sources
+    fi
+    if apt-get -qq update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 >/dev/null 2>&1; then
+        ok=1; break
+    fi
+done
+[ "$ok" = 1 ] || { echo "所有 Debian 源都连不上" >&2; exit 1; }
 apt-get install -y -qq -o Acquire::Retries=5 curl ca-certificates python3 python3-pip >/dev/null
 pip3 install -q --break-system-packages zstandard >/dev/null 2>&1 || true
 

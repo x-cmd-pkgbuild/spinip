@@ -10,8 +10,21 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
-# 源偶尔连不上（CI 与本地都会遇到）⇒ 加重试
-apt-get -qq update -o Acquire::Retries=5 -o Acquire::http::Timeout=30
+# 源偶尔连不上（CI 与本地都会遇到）⇒ 加重试 + 换镜像
+apt_update() {
+    for m in "" http://mirrors.aliyun.com/debian http://mirror.rackspace.com/debian; do
+        if [ -n "$m" ]; then
+            printf 'deb %s bookworm main\n' "$m" > /etc/apt/sources.list
+            rm -f /etc/apt/sources.list.d/debian.sources
+        fi
+        if apt-get -qq update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 >/dev/null 2>&1; then
+            return 0
+        fi
+    done
+    echo "所有 Debian 源都连不上" >&2
+    return 1
+}
+apt_update
 apt-get install -y -qq -o Acquire::Retries=5 apt-utils gnupg curl ca-certificates python3 >/dev/null
 
 work=/work
