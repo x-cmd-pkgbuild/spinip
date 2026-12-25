@@ -1,5 +1,1 @@
-out/
-1.0.0-dev/out/
-1.0.0-dev/core/libspinip*
-1.0.0-dev/core/*.o
-1.0.0-dev/core/target/
+cli/out/
