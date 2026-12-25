@@ -152,6 +152,10 @@ for f in "$OUT_DIR"/*/*.conda; do
     rmdir "$OUT_DIR/$sub" 2>/dev/null || true
 done
 
+# 产物权限：容器里造出来的文件是 600 且属主是 root
+#      ⇒ runner 上的普通用户读不了（apk/conda 那几条腿就是这么挂的）
+chmod 644 "$OUT_DIR"/* 2>/dev/null || true
+
 # ---- 7. 自测（装上、跑起来、断言输出）----
 # 闸门：不过就不算造好。五个生态各一个干净容器。
 sh "$HERE/e2e/packages.sh" \
