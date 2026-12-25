@@ -64,23 +64,28 @@ run_one() {
         return 0
     fi
 
-    image=""
+    # 镜像源：Docker Hub 的匿名拉取有额度（GitHub runner 的出口 IP 是共享的
+    # ⇒ 常常 toomanyrequests）⇒ 优先用不限流的源，逐个回退
     case "$eco" in
-        deb)    image="public.ecr.aws/docker/library/debian:12" ;;
-        rpm)    image="quay.io/fedora/fedora:41" ;;
-        apk)    image="public.ecr.aws/docker/library/alpine:latest" ;;
-        pacman) image="quay.io/archlinux/archlinux:latest" ;;
-        conda)  image="public.ecr.aws/docker/library/debian:12" ;;
+        deb)    images="mirror.gcr.io/library/debian:12 public.ecr.aws/docker/library/debian:12" ;;
+        rpm)    images="quay.io/fedora/fedora:41" ;;
+        apk)    images="mirror.gcr.io/library/alpine:latest public.ecr.aws/docker/library/alpine:latest" ;;
+        pacman) images="quay.io/archlinux/archlinux:latest" ;;
+        conda)  images="mirror.gcr.io/library/debian:12 public.ecr.aws/docker/library/debian:12" ;;
     esac
 
-    echo "== $eco ($token) → $image [$platform]"
-    # 镜像拉不动是常事（公共 registry 限流）⇒ 重试几次
-    ok=0
-    for i in 1 2 3; do
-        if docker pull --platform "$platform" "$image" >/dev/null 2>&1; then ok=1; break; fi
-        sleep $((i * 5))
+    image=""
+    for img in $images; do
+        for i in 1 2 3; do
+            if docker pull --platform "$platform" "$img" >/dev/null 2>&1; then image="$img"; break; fi
+            sleep $((i * 5))
+        done
+        [ -n "$image" ] && break
+        echo "  ! 拉不到 $img，换下一个源" >&2
     done
-    [ "$ok" = 1 ] || echo "  ! 拉不到镜像 $image（继续试，也许本地已有）" >&2
+    [ -n "$image" ] || { echo "  ! 所有镜像源都拉不动：$images" >&2; return 1; }
+
+    echo "== $eco ($token) → $image [$platform]"
     docker run --rm --platform "$platform" \
         -e ART_DIR=/artifacts -e PKG="$PKG" -e ARCH="$token" \
         -e SPEC=/spec.txt -e RUNNER=/runner \
