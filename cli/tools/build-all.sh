@@ -152,6 +152,14 @@ for f in "$OUT_DIR"/*/*.conda; do
     rmdir "$OUT_DIR/$sub" 2>/dev/null || true
 done
 
+# ---- 7. 写一份「造了什么」（artifacts.json）----
+# 中转层 x-cmd/pkgbuild 靠它汇总事实：格式、架构、sha256 都在里面。
+# 不靠文件名反推 —— 反推猜错一次就是一次 404。
+python3 "$HERE/make_artifacts.py" \
+    --name spinip --version "$VERSION" \
+    --repo "${SPINIP_BUILD_REPO:-x-cmd-pkgbuild/spinip}" \
+    --out-dir "$OUT_DIR"
+
 echo
 echo "artifacts:"
 ls -l "$OUT_DIR"
