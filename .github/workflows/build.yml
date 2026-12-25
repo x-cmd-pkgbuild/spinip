@@ -40,10 +40,14 @@ jobs:
       - name: 预拉镜像（公共 registry 限流 ⇒ 拉不到就重试）
         run: |
           set -e
-          for img in public.ecr.aws/docker/library/debian:12 \
+          # Docker Hub 的匿名拉取有额度（runner 的出口 IP 共享 ⇒ 常被限流）
+          # ⇒ 优先用不限流的源
+          for img in mirror.gcr.io/library/debian:12 \
                      quay.io/fedora/fedora:41 \
-                     public.ecr.aws/docker/library/alpine:latest \
-                     quay.io/archlinux/archlinux:latest; do
+                     mirror.gcr.io/library/alpine:latest \
+                     quay.io/archlinux/archlinux:latest \
+                     public.ecr.aws/docker/library/debian:12 \
+                     public.ecr.aws/docker/library/alpine:latest; do
             for i in 1 2 3 4 5; do
               if docker pull "$img"; then break; fi
               echo "拉 $img 失败（第 $i 次）"; sleep $((i * 10))
