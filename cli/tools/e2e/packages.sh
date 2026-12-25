@@ -74,6 +74,13 @@ run_one() {
     esac
 
     echo "== $eco ($token) → $image [$platform]"
+    # 镜像拉不动是常事（公共 registry 限流）⇒ 重试几次
+    ok=0
+    for i in 1 2 3; do
+        if docker pull --platform "$platform" "$image" >/dev/null 2>&1; then ok=1; break; fi
+        sleep $((i * 5))
+    done
+    [ "$ok" = 1 ] || echo "  ! 拉不到镜像 $image（继续试，也许本地已有）" >&2
     docker run --rm --platform "$platform" \
         -e ART_DIR=/artifacts -e PKG="$PKG" -e ARCH="$token" \
         -e SPEC=/spec.txt -e RUNNER=/runner \
