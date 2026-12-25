@@ -115,7 +115,6 @@ def fetch_asset(asset, asset_dir, base_url=None):
         cand = os.path.join(asset_dir, name)
         if os.path.exists(cand):
             return cand
-    url = asset["url"]
     if url.startswith("file://"):
         return url[len("file://"):]
     out = os.path.join(tempfile.mkdtemp(prefix="conda-asset-"), name)
